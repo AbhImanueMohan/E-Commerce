@@ -1,0 +1,160 @@
+{% extends "shop/base.html" %}
+
+{% block title %}Your Cart{% endblock %}
+
+{% block content %}
+<style>
+    /* Gradient headers */
+    h1, h2 {
+        background: linear-gradient(90deg, #4facfe 0%, #00f2fe 100%);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+    }
+
+    /* Cart table styling */
+    .cart-table tbody tr:hover {
+        background: #f0f8ff;
+        transform: translateX(5px);
+        transition: all 0.3s ease;
+    }
+
+    /* Buttons */
+    .btn-gradient {
+        background: linear-gradient(135deg, #667eea, #764ba2);
+        border: none;
+        color: white;
+        transition: all 0.3s ease;
+    }
+    .btn-gradient:hover {
+        background: linear-gradient(135deg, #764ba2, #667eea);
+        transform: scale(1.05);
+    }
+
+    /* Card for previous orders */
+    .order-card {
+        border-radius: 12px;
+        overflow: hidden;
+        box-shadow: 0 8px 20px rgba(0,0,0,0.15);
+        transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+    .order-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 12px 25px rgba(0,0,0,0.2);
+    }
+
+    .badge-status {
+        font-size: 0.9rem;
+        padding: 0.4em 0.7em;
+    }
+
+    /* Table header gradient */
+    .table thead {
+        background: linear-gradient(90deg, #667eea, #764ba2);
+        color: white;
+    }
+
+    /* Checkout section */
+    .checkout-box {
+        background: linear-gradient(135deg, #43e97b, #38f9d7);
+        padding: 20px;
+        border-radius: 12px;
+        color: white;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        box-shadow: 0 8px 20px rgba(0,0,0,0.15);
+        margin-top: 20px;
+        transition: transform 0.3s ease;
+    }
+    .checkout-box:hover {
+        transform: translateY(-3px);
+    }
+</style>
+
+<div class="container py-4">
+
+    <h1 class="mb-4">🛒 Your Shopping Cart</h1>
+
+    {% if products %}
+    <div class="table-responsive">
+        <table class="table cart-table align-middle">
+            <thead>
+                <tr>
+                    <th>Product</th>
+                    <th class="text-center">Price</th>
+                    <th class="text-center">Quantity</th>
+                    <th class="text-center">Subtotal</th>
+                    <th class="text-center">Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in products %}
+                <tr>
+                    <td class="d-flex align-items-center">
+                        {% if item.product.image %}
+                        <img src="{{ item.product.image.url }}" alt="{{ item.product.name }}" class="img-thumbnail me-2" style="width: 60px;">
+                        {% endif %}
+                        <span>{{ item.product.name }}</span>
+                    </td>
+                    <td class="text-center fw-bold">${{ item.product.price }}</td>
+                    <td class="text-center">{{ item.quantity }}</td>
+                    <td class="text-center fw-bold">${{ item.subtotal }}</td>
+                    <td class="text-center">
+                        <a href="{% url 'remove_from_cart' item.item_id %}" class="btn btn-sm btn-gradient">
+                            <i class="bi bi-trash"></i> Remove
+                        </a>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <div class="checkout-box">
+        <h4>Total: ${{ total }}</h4>
+        <a href="{% url 'checkout' %}" class="btn btn-lg btn-gradient">✅ Proceed to Checkout</a>
+    </div>
+
+    {% else %}
+    <div class="alert alert-info py-4 text-center" role="alert">
+        <h3>Your cart is empty!</h3>
+        <a href="{% url 'product_list' %}" class="btn btn-gradient mt-3">Continue Shopping</a>
+    </div>
+    {% endif %}
+
+    {% if previous_orders %}
+    <h2 class="mt-5 mb-3">📦 Previous Orders</h2>
+    <div class="row row-cols-1 row-cols-md-2 g-4">
+        {% for order in previous_orders %}
+        <div class="col">
+            <div class="card order-card h-100">
+                <div class="card-header bg-gradient text-white d-flex justify-content-between align-items-center">
+                    <span>Order #{{ order.id }}</span>
+                    <span class="badge bg-warning badge-status">{{ order.status }}</span>
+                </div>
+                <div class="card-body">
+                    <ul class="list-group list-group-flush">
+                        {% for item in order.items.all %}
+                        <li class="list-group-item d-flex justify-content-between align-items-center">
+                            {{ item.product.name }} x {{ item.quantity }}
+                            <span class="fw-bold">${{ item.get_total }}</span>
+                        </li>
+                        {% endfor %}
+                    </ul>
+                </div>
+                <div class="card-footer d-flex justify-content-between align-items-center">
+                    <span class="fw-bold">Total: ${{ order.get_total_price }}</span>
+                    <a href="{% url 'checkout' %}" class="btn btn-sm btn-gradient">Reorder</a>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+</div>
+
+<!-- Bootstrap Icons CDN -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css">
+
+{% endblock %}
